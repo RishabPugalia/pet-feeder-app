@@ -1,0 +1,484 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.app{max-width:420px;margin:0 auto;font-family:var(--font-sans);}
+.header{background:#534AB7;padding:18px 16px 14px;border-radius:0 0 20px 20px;}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.app-title{font-size:18px;font-weight:500;color:#fff;}
+.app-sub{font-size:11px;color:rgba(255,255,255,0.7);margin-top:1px;}
+.time-pill{background:rgba(255,255,255,0.18);padding:5px 12px;border-radius:20px;font-size:13px;color:#fff;}
+.pet-row{display:flex;gap:10px;overflow-x:auto;padding:2px 0;scrollbar-width:none;}
+.pet-row::-webkit-scrollbar{display:none;}
+.pet-chip{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:58px;cursor:pointer;border:none;background:none;padding:0;}
+.p-av{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;border:2.5px solid transparent;transition:all 0.2s;}
+.p-av.active{border-color:#fff;background:rgba(255,255,255,0.32);}
+.p-name{font-size:11px;color:rgba(255,255,255,0.85);}
+.nav{display:flex;border-top:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);margin-top:0;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 8px;cursor:pointer;border:none;background:none;}
+.nav-btn span:first-child{font-size:22px;}
+.nav-lbl{font-size:10px;color:var(--color-text-secondary);}
+.nav-btn.active .nav-lbl{color:#7F77DD;font-weight:500;}
+.tab{display:none;padding:14px 14px 20px;}
+.tab.show{display:block;}
+.sec-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);letter-spacing:0.5px;text-transform:uppercase;margin:14px 0 8px;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:14px;margin-bottom:10px;}
+.stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px;}
+.stat{background:var(--color-background-secondary);border-radius:8px;padding:10px;text-align:center;}
+.stat-v{font-size:20px;font-weight:500;color:var(--color-text-primary);}
+.stat-l{font-size:11px;color:var(--color-text-secondary);margin-top:2px;}
+.alert-box{background:#FAEEDA;border:0.5px solid #FAC775;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.alert-txt{font-size:13px;color:#633806;font-weight:500;}
+.alert-sub{font-size:12px;color:#854F0B;margin-top:2px;}
+.prog-bg{height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;transition:width 0.4s;}
+.row{display:flex;justify-content:space-between;align-items:center;}
+.tgl{width:44px;height:24px;border-radius:12px;background:#ccc;position:relative;cursor:pointer;border:none;flex-shrink:0;transition:background 0.2s;}
+.tgl.on{background:#7F77DD;}
+.tgl::after{content:'';width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:transform 0.2s;}
+.tgl.on::after{transform:translateX(20px);}
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
+.act-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;cursor:pointer;transition:background 0.15s;}
+.act-btn:active{background:var(--color-background-secondary);}
+.act-icon{font-size:26px;}
+.act-lbl{font-size:12px;color:var(--color-text-secondary);text-align:center;}
+.log-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.log-item:last-child{border-bottom:none;}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.log-txt{font-size:13px;color:var(--color-text-primary);flex:1;}
+.log-time{font-size:11px;color:var(--color-text-secondary);}
+.meal-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:20px;}
+.tag-g{background:#EAF3DE;color:#3B6D11;}
+.tag-a{background:#FAEEDA;color:#854F0B;}
+.tag-r{background:#FCEBEB;color:#A32D2D;}
+.tag-p{background:#EEEDFE;color:#534AB7;}
+.pri-btn{background:#7F77DD;color:#fff;border:none;border-radius:20px;padding:9px 18px;font-size:13px;font-weight:500;cursor:pointer;}
+.pri-btn:active{background:#534AB7;}
+.pri-btn.blue{background:#378ADD;}
+.pri-btn.blue:active{background:#185FA5;}
+.health-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.h-card{background:var(--color-background-secondary);border-radius:8px;padding:12px;}
+.h-lbl{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;}
+.h-val{font-size:20px;font-weight:500;color:var(--color-text-primary);}
+.h-unit{font-size:12px;color:var(--color-text-secondary);}
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:80px;width:100%;margin-bottom:6px;}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar-val{font-size:9px;color:var(--color-text-secondary);}
+.bar{width:100%;border-radius:3px 3px 0 0;}
+.bar-day{font-size:10px;color:var(--color-text-secondary);}
+.add-slot{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;border:1px dashed var(--color-border-secondary);border-radius:12px;cursor:pointer;color:var(--color-text-secondary);font-size:13px;}
+.form-lbl{font-size:12px;color:var(--color-text-secondary);margin-bottom:5px;display:block;}
+.form-inp{width:100%;padding:9px 12px;border:0.5px solid var(--color-border-secondary);border-radius:8px;font-size:14px;background:var(--color-background-primary);color:var(--color-text-primary);margin-bottom:12px;}
+.form-inp:focus{outline:none;border-color:#7F77DD;}
+.emoji-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.em-opt{font-size:22px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--color-background-secondary);cursor:pointer;border:2px solid transparent;}
+.em-opt.sel{border-color:#7F77DD;background:#EEEDFE;}
+.full-btn{width:100%;padding:12px;background:#7F77DD;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;margin-top:4px;}
+.cancel-btn{width:100%;padding:10px;background:none;border:none;font-size:14px;color:var(--color-text-secondary);cursor:pointer;margin-top:4px;}
+.feed-anim{text-align:center;padding:16px 0;}
+.feed-icon{font-size:52px;margin-bottom:10px;}
+.feed-status{font-size:15px;font-weight:500;color:var(--color-text-primary);}
+.feed-sub{font-size:13px;color:var(--color-text-secondary);margin-top:4px;margin-bottom:12px;}
+.section-divider{height:8px;background:var(--color-background-tertiary);margin:0 -14px;}
+</style>
+
+<div class="app">
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="app-title">🐾 PetCare Pro</div>
+      <div class="app-sub">Automated Pet Care System</div>
+    </div>
+    <div class="time-pill" id="clk">--:--</div>
+  </div>
+  <div class="pet-row" id="petRow">
+    <button class="pet-chip" onclick="selPet(0)">
+      <div class="p-av active" id="av0">🐶</div>
+      <span class="p-name">Buddy</span>
+    </button>
+    <button class="pet-chip" onclick="selPet(1)">
+      <div class="p-av" id="av1">🐱</div>
+      <span class="p-name">Luna</span>
+    </button>
+    <button class="pet-chip" onclick="selPet(2)">
+      <div class="p-av" id="av2">🐰</div>
+      <span class="p-name">Pip</span>
+    </button>
+    <button class="pet-chip" onclick="showSec('add-pet-sec')">
+      <div class="p-av" style="border:2px dashed rgba(255,255,255,0.5);">➕</div>
+      <span class="p-name">Add</span>
+    </button>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" id="nb-home" onclick="showTab('home')"><span>🏠</span><span class="nav-lbl">Home</span></button>
+  <button class="nav-btn" id="nb-schedule" onclick="showTab('schedule')"><span>📅</span><span class="nav-lbl">Schedule</span></button>
+  <button class="nav-btn" id="nb-health" onclick="showTab('health')"><span>❤️</span><span class="nav-lbl">Health</span></button>
+  <button class="nav-btn" id="nb-settings" onclick="showTab('settings')"><span>⚙️</span><span class="nav-lbl">Settings</span></button>
+</div>
+
+<div id="tab-home" class="tab show">
+  <div class="alert-box">
+    <span style="font-size:22px;">⏰</span>
+    <div>
+      <div class="alert-txt">Next meal in 45 min</div>
+      <div class="alert-sub" id="alert-sub">Buddy — Dinner · 200g dry kibble</div>
+    </div>
+  </div>
+
+  <div class="sec-title">Today's status</div>
+  <div class="stat-row">
+    <div class="stat"><div class="stat-v" id="meals-stat">2/3</div><div class="stat-l">🍽️ Meals</div></div>
+    <div class="stat"><div class="stat-v" id="water-stat">72%</div><div class="stat-l">💧 Water</div></div>
+    <div class="stat"><div class="stat-v">840</div><div class="stat-l">🔥 Cal</div></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:10px;">
+      <span style="font-size:14px;font-weight:500;color:var(--color-text-primary);">💧 Water Dispenser</span>
+      <span class="tag tag-g">Active</span>
+    </div>
+    <div class="row" style="margin-bottom:4px;">
+      <span style="font-size:12px;color:var(--color-text-secondary);">Tank level</span>
+      <span style="font-size:12px;font-weight:500;color:#378ADD;" id="wPct">72%</span>
+    </div>
+    <div class="prog-bg"><div class="prog-fill" id="wBar" style="width:72%;background:#378ADD;"></div></div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="pri-btn blue" style="flex:1;" onclick="doWater('dispense')">💧 Dispense</button>
+      <button class="pri-btn blue" style="flex:1;" onclick="doWater('refill')">🔄 Refill</button>
+    </div>
+  </div>
+
+  <div class="sec-title">Quick actions</div>
+  <div class="act-grid">
+    <div class="act-btn" onclick="showSec('feed-sec')"><span class="act-icon">🍽️</span><span class="act-lbl">Feed Now</span></div>
+    <div class="act-btn" onclick="showTab('schedule')"><span class="act-icon">📅</span><span class="act-lbl">Schedule</span></div>
+    <div class="act-btn" onclick="showTab('health')"><span class="act-icon">❤️</span><span class="act-lbl">Health Log</span></div>
+    <div class="act-btn" onclick="showTab('settings')"><span class="act-icon">⚙️</span><span class="act-lbl">Settings</span></div>
+  </div>
+
+  <div class="sec-title">Recent activity</div>
+  <div class="card" style="padding:4px 14px;">
+    <div class="log-item"><div class="dot" style="background:#7F77DD;"></div><span class="log-txt">🍽️ Buddy fed breakfast (180g)</span><span class="log-time">7:02 AM</span></div>
+    <div class="log-item"><div class="dot" style="background:#378ADD;"></div><span class="log-txt">💧 Water auto-refilled 80%</span><span class="log-time">7:00 AM</span></div>
+    <div class="log-item"><div class="dot" style="background:#639922;"></div><span class="log-txt">🐱 Luna fed lunch (60g)</span><span class="log-time">12:15 PM</span></div>
+    <div class="log-item"><div class="dot" style="background:#EF9F27;"></div><span class="log-txt" id="lastLog">⚠️ Food bowl low — refill needed</span><span class="log-time" id="lastTime">1:30 PM</span></div>
+  </div>
+
+  <div id="feed-sec" style="display:none;">
+    <div class="section-divider" style="margin:10px -14px;"></div>
+    <div class="sec-title">🍽️ Dispense food</div>
+    <div class="card" id="feed-card">
+      <div class="feed-anim">
+        <div class="feed-icon" id="feed-icon">🍽️</div>
+        <div class="feed-status" id="feed-status">Ready to dispense</div>
+        <div class="feed-sub" id="feed-sub">Tap the button below</div>
+      </div>
+      <div class="prog-bg" style="margin-bottom:12px;"><div class="prog-fill" id="feed-prog" style="width:0%;background:#7F77DD;"></div></div>
+      <button class="full-btn" id="feed-btn" onclick="runFeed()">🚀 Dispense Now</button>
+      <button class="cancel-btn" onclick="hideSec('feed-sec')">Cancel</button>
+    </div>
+  </div>
+
+  <div id="add-pet-sec" style="display:none;">
+    <div class="section-divider" style="margin:10px -14px;"></div>
+    <div class="sec-title">Add new pet</div>
+    <div class="card">
+      <label class="form-lbl">Pet name</label>
+      <input class="form-inp" id="newName" placeholder="e.g. Max" type="text">
+      <label class="form-lbl">Choose icon</label>
+      <div class="emoji-row" id="emojiRow">
+        <div class="em-opt sel" onclick="pickEm(this,'🐶')">🐶</div>
+        <div class="em-opt" onclick="pickEm(this,'🐱')">🐱</div>
+        <div class="em-opt" onclick="pickEm(this,'🐰')">🐰</div>
+        <div class="em-opt" onclick="pickEm(this,'🐹')">🐹</div>
+        <div class="em-opt" onclick="pickEm(this,'🐦')">🐦</div>
+        <div class="em-opt" onclick="pickEm(this,'🐠')">🐠</div>
+        <div class="em-opt" onclick="pickEm(this,'🐢')">🐢</div>
+        <div class="em-opt" onclick="pickEm(this,'🦜')">🦜</div>
+      </div>
+      <label class="form-lbl">Pet type</label>
+      <select class="form-inp" id="petType"><option>Dog</option><option>Cat</option><option>Rabbit</option><option>Hamster</option><option>Bird</option><option>Fish</option></select>
+      <button class="full-btn" onclick="savePet()">Save Pet</button>
+      <button class="cancel-btn" onclick="hideSec('add-pet-sec')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="tab-schedule" class="tab">
+  <div class="sec-title">Feeding schedule — <span id="sched-pet">Buddy</span></div>
+
+  <div class="card">
+    <div class="row">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="meal-icon" style="background:#EEEDFE;">🌅</div>
+        <div><div style="font-size:15px;font-weight:500;color:var(--color-text-primary);">Breakfast</div><div style="font-size:12px;color:var(--color-text-secondary);">7:00 AM · 180g dry kibble</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+        <button class="tgl on" onclick="this.classList.toggle('on')"></button>
+        <span class="tag tag-g">✅ Done</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="meal-icon" style="background:#FAEEDA;">☀️</div>
+        <div><div style="font-size:15px;font-weight:500;color:var(--color-text-primary);">Lunch</div><div style="font-size:12px;color:var(--color-text-secondary);">12:30 PM · 100g wet food</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+        <button class="tgl on" onclick="this.classList.toggle('on')"></button>
+        <span class="tag tag-g">✅ Done</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="meal-icon" style="background:#FAECE7;">🌙</div>
+        <div><div style="font-size:15px;font-weight:500;color:var(--color-text-primary);">Dinner</div><div style="font-size:12px;color:var(--color-text-secondary);">6:00 PM · 200g dry kibble</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+        <button class="tgl" onclick="this.classList.toggle('on')"></button>
+        <span class="tag tag-a">⏳ Pending</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="extra-meal" style="display:none;" class="card">
+    <div class="row">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="meal-icon" style="background:#EAF3DE;">🌿</div>
+        <div>
+          <div style="font-size:15px;font-weight:500;color:var(--color-text-primary);" id="em-name">New Meal</div>
+          <div style="font-size:12px;color:var(--color-text-secondary);" id="em-detail">8:00 PM · 100g</div>
+        </div>
+      </div>
+      <button class="tgl" onclick="this.classList.toggle('on')"></button>
+    </div>
+  </div>
+
+  <div class="add-slot" onclick="showSec('add-meal-sec')">➕ Add meal slot</div>
+
+  <div id="add-meal-sec" style="display:none;margin-top:10px;">
+    <div class="card">
+      <div style="font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;">New meal slot</div>
+      <label class="form-lbl">Meal name</label>
+      <input class="form-inp" id="mName" placeholder="e.g. Evening Snack" type="text">
+      <label class="form-lbl">Time</label>
+      <input class="form-inp" id="mTime" type="time" value="20:00">
+      <label class="form-lbl">Portion (grams)</label>
+      <input class="form-inp" id="mGrams" type="number" value="100" min="10" max="500">
+      <label class="form-lbl">Food type</label>
+      <select class="form-inp" id="mFood"><option>Dry kibble</option><option>Wet food</option><option>Treats</option><option>Mixed</option></select>
+      <button class="full-btn" onclick="saveMeal()">Add to schedule</button>
+      <button class="cancel-btn" onclick="hideSec('add-meal-sec')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="sec-title" style="margin-top:6px;">Dispenser settings</div>
+  <div class="card">
+    <div style="margin-bottom:14px;">
+      <div class="form-lbl">Portion size per meal</div>
+      <input type="range" min="50" max="400" value="180" step="10" style="width:100%;" oninput="document.getElementById('portLbl').textContent=this.value+'g'">
+      <div class="row" style="margin-top:4px;"><span style="font-size:11px;color:var(--color-text-secondary);">50g</span><span style="font-size:13px;font-weight:500;color:#7F77DD;" id="portLbl">180g</span><span style="font-size:11px;color:var(--color-text-secondary);">400g</span></div>
+    </div>
+    <div class="row" style="margin-bottom:10px;"><span style="font-size:14px;color:var(--color-text-primary);">🔔 Meal notifications</span><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+    <div class="row" style="margin-bottom:10px;"><span style="font-size:14px;color:var(--color-text-primary);">📡 Auto-dispense</span><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+    <div class="row"><span style="font-size:14px;color:var(--color-text-primary);">⚖️ Weight sensor</span><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+  </div>
+</div>
+
+<div id="tab-health" class="tab">
+  <div class="sec-title">Health overview — <span id="health-pet">Buddy</span></div>
+  <div class="health-grid">
+    <div class="h-card"><div class="h-lbl">⚖️ Weight</div><div class="h-val">12.4 <span class="h-unit">kg</span></div></div>
+    <div class="h-card"><div class="h-lbl">🍽️ Daily intake</div><div class="h-val">480 <span class="h-unit">g</span></div></div>
+    <div class="h-card"><div class="h-lbl">💧 Water today</div><div class="h-val">320 <span class="h-unit">ml</span></div></div>
+    <div class="h-card"><div class="h-lbl">🏃 Activity</div><div class="h-val" style="font-size:16px;">High</div></div>
+  </div>
+
+  <div class="sec-title" style="margin-top:6px;">Weekly food intake (g)</div>
+  <div class="card">
+    <div class="bar-chart" id="barChart"></div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--color-text-secondary);padding:0 4px;">
+      <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+    </div>
+  </div>
+
+  <div class="sec-title">Upcoming care</div>
+  <div class="card" style="padding:4px 14px;">
+    <div class="log-item"><div class="dot" style="background:#D4537E;"></div><span class="log-txt">💉 Vaccination booster</span><span class="log-time">Apr 28</span></div>
+    <div class="log-item"><div class="dot" style="background:#EF9F27;"></div><span class="log-txt">✂️ Grooming appointment</span><span class="log-time">May 3</span></div>
+    <div class="log-item"><div class="dot" style="background:#7F77DD;"></div><span class="log-txt">🩺 Annual checkup</span><span class="log-time">May 15</span></div>
+    <div class="log-item"><div class="dot" style="background:#1D9E75;"></div><span class="log-txt">💊 Flea treatment</span><span class="log-time">May 20</span></div>
+  </div>
+</div>
+
+<div id="tab-settings" class="tab">
+  <div class="sec-title">Device status</div>
+  <div class="card" style="padding:4px 14px;">
+    <div class="log-item"><div class="dot" style="background:#639922;"></div><span class="log-txt">📡 WiFi Connected</span><span class="tag tag-g" style="font-size:10px;">Online</span></div>
+    <div class="log-item"><div class="dot" style="background:#639922;"></div><span class="log-txt">⚙️ Dispenser v2.1</span><span class="tag tag-g" style="font-size:10px;">Active</span></div>
+    <div class="log-item"><div class="dot" style="background:#639922;"></div><span class="log-txt">📷 Camera feed</span><span class="tag tag-g" style="font-size:10px;">Live</span></div>
+    <div class="log-item"><div class="dot" style="background:#EF9F27;"></div><span class="log-txt">🔋 Battery backup</span><span class="tag tag-a" style="font-size:10px;">82%</span></div>
+  </div>
+
+  <div class="sec-title">Notifications</div>
+  <div class="card" style="padding:4px 14px;">
+    <div class="log-item"><span class="log-txt">🍽️ Meal reminders</span><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+    <div class="log-item"><span class="log-txt">💧 Low water alerts</span><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+    <div class="log-item"><span class="log-txt">⚠️ Food bin low</span><button class="tgl on" onclick="this.classList.toggle('on')"></button></div>
+    <div class="log-item"><span class="log-txt">🩺 Vet reminders</span><button class="tgl" onclick="this.classList.toggle('on')"></button></div>
+  </div>
+
+  <div class="sec-title">Food inventory</div>
+  <div class="card">
+    <div style="margin-bottom:12px;">
+      <div class="row" style="margin-bottom:4px;"><span style="font-size:14px;color:var(--color-text-primary);">🥩 Dry kibble</span><span style="font-size:13px;font-weight:500;color:#E24B4A;">Low — 600g left</span></div>
+      <div class="prog-bg"><div class="prog-fill" style="width:20%;background:#E24B4A;"></div></div>
+    </div>
+    <div>
+      <div class="row" style="margin-bottom:4px;"><span style="font-size:14px;color:var(--color-text-primary);">🐟 Wet food pouches</span><span style="font-size:13px;font-weight:500;color:#639922;">8 pouches</span></div>
+      <div class="prog-bg"><div class="prog-fill" style="width:65%;background:#639922;"></div></div>
+    </div>
+  </div>
+
+  <div class="act-grid">
+    <div class="act-btn" onclick="sendPrompt('Help me set up a custom feeding schedule for my pet')"><span class="act-icon">🛠️</span><span class="act-lbl">Custom Setup ↗</span></div>
+    <div class="act-btn" onclick="sendPrompt('Help me order pet food refill')"><span class="act-icon">🛒</span><span class="act-lbl">Order Refill ↗</span></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var pets=[{name:'Buddy',em:'🐶'},{name:'Luna',em:'🐱'},{name:'Pip',em:'🐰'}];
+var curPet=0, selEm='🐶', water=72, mealsDone=2, feeding=false;
+
+function tick(){var n=new Date(),h=n.getHours().toString().padStart(2,'0'),m=n.getMinutes().toString().padStart(2,'0');document.getElementById('clk').textContent=h+':'+m;}
+tick(); setInterval(tick,15000);
+
+function showTab(t){
+  ['home','schedule','health','settings'].forEach(function(x){
+    document.getElementById('tab-'+x).classList.remove('show');
+    document.getElementById('nb-'+x).classList.remove('active');
+  });
+  document.getElementById('tab-'+t).classList.add('show');
+  document.getElementById('nb-'+t).classList.add('active');
+}
+
+function selPet(i){
+  curPet=i;
+  for(var j=0;j<4;j++){var a=document.getElementById('av'+j);if(a)a.classList.remove('active');}
+  var av=document.getElementById('av'+i);if(av)av.classList.add('active');
+  if(pets[i]){
+    var n=pets[i].name;
+    document.getElementById('sched-pet').textContent=n;
+    document.getElementById('health-pet').textContent=n;
+    document.getElementById('alert-sub').textContent=n+' — Dinner · 200g dry kibble';
+  }
+}
+
+function showSec(id){document.getElementById(id).style.display='block';document.getElementById(id).scrollIntoView({behavior:'smooth',block:'nearest'});}
+function hideSec(id){document.getElementById(id).style.display='none';}
+
+function doWater(a){
+  if(a==='refill'){water=100;}else{water=Math.max(5,water-14);}
+  document.getElementById('wPct').textContent=water+'%';
+  document.getElementById('water-stat').textContent=water+'%';
+  document.getElementById('wBar').style.width=water+'%';
+}
+
+function runFeed(){
+  if(feeding)return;
+  feeding=true;
+  var btn=document.getElementById('feed-btn');
+  btn.disabled=true; btn.textContent='Dispensing...';
+  var icon=document.getElementById('feed-icon');
+  var status=document.getElementById('feed-status');
+  var sub=document.getElementById('feed-sub');
+  var prog=document.getElementById('feed-prog');
+  var steps=[
+    [10,'⚙️','Motor activating...','Spinning up dispenser'],
+    [30,'🥣','Measuring portion...','Weighing 180g'],
+    [55,'🍽️','Opening hatch...','Food releasing now'],
+    [80,'🐾','Filling bowl...','Almost done!'],
+    [100,'✅','Done! Enjoy!','Bowl filled successfully']
+  ];
+  var i=0;
+  function next(){
+    if(i>=steps.length){
+      setTimeout(function(){
+        mealsDone=Math.min(3,mealsDone+1);
+        document.getElementById('meals-stat').textContent=mealsDone+'/3';
+        var now=new Date();
+        var h=now.getHours(),m=now.getMinutes().toString().padStart(2,'0');
+        var ap=h>=12?'PM':'AM'; h=((h%12)||12);
+        document.getElementById('lastLog').textContent='🍽️ '+pets[curPet].name+' fed manually (180g)';
+        document.getElementById('lastTime').textContent=h+':'+m+' '+ap;
+        icon.textContent='🍽️'; status.textContent='Ready to dispense'; sub.textContent='Tap the button below';
+        prog.style.width='0%'; btn.disabled=false; btn.textContent='🚀 Dispense Now'; feeding=false;
+      },1200);
+      return;
+    }
+    var s=steps[i]; i++;
+    prog.style.width=s[0]+'%'; icon.textContent=s[1]; status.textContent=s[2]; sub.textContent=s[3];
+    setTimeout(next,800);
+  }
+  next();
+}
+
+function pickEm(el,em){
+  selEm=em;
+  document.querySelectorAll('.em-opt').forEach(function(e){e.classList.remove('sel');});
+  el.classList.add('sel');
+}
+
+function savePet(){
+  var n=(document.getElementById('newName').value||'').trim();
+  if(!n){alert('Please enter a pet name');return;}
+  var idx=pets.length;
+  pets.push({name:n,em:selEm});
+  var row=document.getElementById('petRow');
+  var addBtn=row.querySelector('.pet-chip:last-child');
+  var chip=document.createElement('button');
+  chip.className='pet-chip';
+  chip.setAttribute('onclick','selPet('+idx+')');
+  chip.innerHTML='<div class="p-av" id="av'+idx+'">'+selEm+'</div><span class="p-name">'+n+'</span>';
+  row.insertBefore(chip,addBtn);
+  document.getElementById('newName').value='';
+  hideSec('add-pet-sec');
+  selPet(idx);
+}
+
+function saveMeal(){
+  var n=(document.getElementById('mName').value||'').trim()||'New Meal';
+  var t=document.getElementById('mTime').value;
+  var g=document.getElementById('mGrams').value||100;
+  var f=document.getElementById('mFood').value;
+  var h=parseInt(t.split(':')[0]),m=t.split(':')[1];
+  var ap=h>=12?'PM':'AM'; h=((h%12)||12);
+  document.getElementById('em-name').textContent=n;
+  document.getElementById('em-detail').textContent=h+':'+m+' '+ap+' · '+g+'g '+f.toLowerCase();
+  document.getElementById('extra-meal').style.display='block';
+  hideSec('add-meal-sec');
+  document.getElementById('mName').value='';
+}
+
+function buildChart(){
+  var vals=[460,500,430,480,510,490,480];
+  var max=Math.max.apply(null,vals);
+  var c=document.getElementById('barChart');
+  c.innerHTML=vals.map(function(v,i){
+    var h=Math.round((v/max)*68);
+    var col=i===3?'#7F77DD':'#CECBF6';
+    return '<div class="bar-wrap"><span class="bar-val">'+v+'</span><div class="bar" style="height:'+h+'px;background:'+col+';"></div></div>';
+  }).join('');
+}
+buildChart();
+</script>
